@@ -3,14 +3,15 @@ const {
   getUsers,
   createUser,
   updateUser,
-  resetPassword
+  resetPassword,
+  deleteUser
 } = require('../controllers/userController');
 const { protect, authorize } = require('../middleware/auth');
 
 const router = express.Router();
 
 router.use(protect);
-router.use(authorize('admin'));
+router.use(authorize('admin', 'staff'));
 
 router
   .route('/')
@@ -19,7 +20,8 @@ router
 
 router
   .route('/:id')
-  .put(updateUser);
+  .put(updateUser)
+  .delete(deleteUser);
 
 router
   .route('/:id/reset-password')

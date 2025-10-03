@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const pool = require('../config/db');
 
 // Protect routes
 exports.protect = async (req, res, next) => {

@@ -79,7 +79,7 @@ exports.getStudent = async (req, res) => {
 // @access  Private
 exports.createStudent = async (req, res) => {
   const {
-    firstName, lastName, dob, gender, address, city, state,
+    firstName, lastName, dob, gender, blood_group, address, city, state,
     postal_code, country, phone_number, email, admission_date,
     current_class_id, current_section_id, parents
   } = req.body;
@@ -102,12 +102,12 @@ exports.createStudent = async (req, res) => {
       // Insert student record
       const [student] = await connection.query(`
         INSERT INTO students 
-        (admission_no, firstName, lastName, dob, gender, address, city, state, 
+        (admission_no, firstName, lastName, dob, gender, blood_group, address, city, state, 
         postal_code, country, phone_number, email, admission_date, 
         current_class_id, current_section_id) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `, [
-        admission_no, firstName, lastName, dob, gender, address, city, state,
+        admission_no, firstName, lastName, dob, gender, blood_group, address, city, state,
         postal_code, country || 'India', phone_number, email, admission_date,
         current_class_id, current_section_id
       ]);
@@ -128,7 +128,7 @@ exports.createStudent = async (req, res) => {
         }
       }
       
-      // Insert enrollment record
+      // Insert enrollment record if academic year exists
       const [years] = await connection.query(
         'SELECT id FROM academic_years WHERE is_current = TRUE'
       );
@@ -173,7 +173,7 @@ exports.createStudent = async (req, res) => {
 // @access  Private
 exports.updateStudent = async (req, res) => {
   const {
-    firstName, lastName, dob, gender, address, city, state,
+    firstName, lastName, dob, gender, blood_group, address, city, state,
     postal_code, country, phone_number, email,
     current_class_id, current_section_id, parents
   } = req.body;
@@ -200,13 +200,13 @@ exports.updateStudent = async (req, res) => {
       // Update student record
       await connection.query(`
         UPDATE students 
-        SET firstName = ?, lastName = ?, dob = ?, gender = ?, 
+        SET firstName = ?, lastName = ?, dob = ?, gender = ?, blood_group = ?,
             address = ?, city = ?, state = ?, postal_code = ?, 
             country = ?, phone_number = ?, email = ?,
             current_class_id = ?, current_section_id = ?
         WHERE id = ?
       `, [
-        firstName, lastName, dob, gender, address, city, state,
+        firstName, lastName, dob, gender, blood_group, address, city, state,
         postal_code, country, phone_number, email,
         current_class_id, current_section_id, req.params.id
       ]);

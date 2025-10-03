@@ -50,8 +50,8 @@ exports.createUser = async (req, res) => {
     
     // Create user
     const [result] = await pool.query(
-      'INSERT INTO users (username, password, fullName, role, email, phone) VALUES (?, ?, ?, ?, ?, ?)',
-      [username, hashedPassword, fullName, role, email, phone]
+      'INSERT INTO users (username, password, fullName, role, email, phone, active) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [username, hashedPassword, fullName, role, email, phone, true]
     );
     
     res.status(201).json({
@@ -93,7 +93,7 @@ exports.updateUser = async (req, res) => {
     // Update user
     await pool.query(
       'UPDATE users SET fullName = ?, email = ?, phone = ?, active = ? WHERE id = ?',
-      [fullName, email, phone, active, req.params.id]
+      [fullName, email, phone, active === undefined ? true : active, req.params.id]
     );
     
     res.status(200).json({
@@ -145,6 +145,61 @@ exports.resetPassword = async (req, res) => {
     });
   } catch (error) {
     console.error('Reset password error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error'
+    });
+  }
+};
+
+// @desc    Delete user
+// @route   DELETE /api/users/:id
+// @access  Private/Admin
+exports.deleteUser = async (req, res) => {
+  try {
+    // Prevent deleting the last admin
+    if (req.params.id === req.user.id) {
+      return res.status(400).json({
+        success: false,
+        message: 'Cannot delete your own account'
+      });
+    }
+
+    // Check if this is the last admin
+    const [user] = await pool.query(
+      'SELECT role FROM users WHERE id = ?',
+      [req.params.id]
+    );
+
+    if (user.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    if (user[0].role === 'admin') {
+      const [adminCount] = await pool.query(
+        'SELECT COUNT(*) as count FROM users WHERE role = "admin"'
+      );
+
+      if (adminCount[0].count <= 1) {
+        return res.status(400).json({
+          success: false,
+          message: 'Cannot delete the last admin user'
+        });
+      }
+    }
+
+    // Delete user
+    await pool.query('DELETE FROM users WHERE id = ?', [req.params.id]);
+    
+    res.status(200).json({
+      success: true,
+      message: 'User deleted successfully'
+    });
+  } catch (error) {
+    console.error('Delete user error:', error);
     res.status(500).json({
       success: false,
       message: 'Server error'
