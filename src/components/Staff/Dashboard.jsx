@@ -1,37 +1,50 @@
+// components/Staff/Dashboard.jsx
 import React, { useState, useEffect, useContext } from 'react';
-import { UserGroupIcon, CalendarIcon, ClockIcon, AcademicCapIcon } from '@heroicons/react/24/outline';
-import api from '../../api';
+import { Link } from 'react-router-dom';
+import {
+  UserGroupIcon,
+  CalendarIcon,
+  ChartBarIcon,
+  ClipboardDocumentCheckIcon,
+  ChatBubbleLeftRightIcon
+} from '@heroicons/react/24/outline';
 import AuthContext from '../../context/AuthContext';
+import api from '../../api';
 import Sidebar from '../Layout/Sidebar';
 import PageContent from '../Layout/PageContent';
 
-const Dashboard = () => {
+const TeacherDashboard = () => {
   const { user } = useContext(AuthContext);
+  const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState({
     totalStudents: 0,
     presentToday: 0,
     absentToday: 0,
-    upcomingEvents: []
+    classes: [],
+    recentCommunications: []
   });
-  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // In a real app, you would fetch actual dashboard data
-    // This is just for demonstration purposes
     const fetchDashboardData = async () => {
       try {
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        setIsLoading(true);
+        
+        // Fetch assigned classes
+        const classesRes = await api.get('/teacher-classes');
+        
+        // Fetch today's attendance stats
+        const today = new Date().toISOString().split('T')[0];
+        const attendanceRes = await api.get(`/attendance/summary/${today}`);
+        
+        // Fetch recent communications
+        const communicationsRes = await api.get('/communications/recent');
         
         setStats({
-          totalStudents: 35,
-          presentToday: 32,
-          absentToday: 3,
-          upcomingEvents: [
-            { id: 1, title: 'Parent-Teacher Meeting', date: '2023-04-28' },
-            { id: 2, title: 'Math Quiz', date: '2023-04-25' },
-            { id: 3, title: 'Science Project Submission', date: '2023-05-05' }
-          ]
+          totalStudents: attendanceRes.data.total_students || 0,
+          presentToday: attendanceRes.data.present_count || 0,
+          absentToday: attendanceRes.data.absent_count || 0,
+          classes: classesRes.data.data || [],
+          recentCommunications: communicationsRes.data.data || []
         });
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
@@ -43,135 +56,153 @@ const Dashboard = () => {
     fetchDashboardData();
   }, []);
 
-  if (isLoading) {
-    return (
-      <div className="flex">
-        <Sidebar />
-        <PageContent title="Dashboard">
-          <div className="flex justify-center items-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-          </div>
-        </PageContent>
-      </div>
-    );
-  }
-
   return (
     <div className="flex">
       <Sidebar />
-      <PageContent title="Dashboard">
+      <PageContent title="Teacher Dashboard">
         <div className="mb-6">
           <div className="text-xl font-semibold text-gray-800">
-            Welcome back, {user.fullName}
+            Welcome back, {user?.fullName || 'Teacher'}
           </div>
           <p className="text-gray-600">
-            Here's what's happening with your class today.
+            Here's what's happening with your classes today.
           </p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          {/* Students Card */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center">
-              <div className="p-3 rounded-full bg-blue-100 text-blue-500">
-                <UserGroupIcon className="h-8 w-8" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm text-gray-500 uppercase font-semibold">Total Students</p>
-                <p className="text-2xl font-bold text-gray-800">{stats.totalStudents}</p>
-              </div>
-            </div>
+        {isLoading ? (
+          <div className="flex justify-center items-center h-64">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
           </div>
-          
-          {/* Present Today Card */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center">
-              <div className="p-3 rounded-full bg-green-100 text-green-500">
-                <CalendarIcon className="h-8 w-8" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm text-gray-500 uppercase font-semibold">Present Today</p>
-                <p className="text-2xl font-bold text-gray-800">{stats.presentToday}</p>
-              </div>
-            </div>
-          </div>
-          
-          {/* Absent Today Card */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-center">
-              <div className="p-3 rounded-full bg-red-100 text-red-500">
-                <ClockIcon className="h-8 w-8" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm text-gray-500 uppercase font-semibold">Absent Today</p>
-                <p className="text-2xl font-bold text-gray-800">{stats.absentToday}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Today's Timetable */}
-          <div className="bg-white rounded-lg shadow overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-800">Today's Timetable</h2>
-            </div>
-            <div className="divide-y divide-gray-200">
-              {[
-                { id: 1, subject: 'Mathematics', time: '9:00 AM - 10:00 AM' },
-                { id: 2, subject: 'Science', time: '10:00 AM - 11:00 AM' },
-                { id: 3, subject: 'English', time: '11:15 AM - 12:15 PM' },
-                { id: 4, subject: 'History', time: '1:00 PM - 2:00 PM' },
-                { id: 5, subject: 'Computer Science', time: '2:00 PM - 3:00 PM' }
-              ].map(item => (
-                <div key={item.id} className="px-6 py-4">
-                  <div className="flex items-center">
-                    <div className="p-2 rounded-full bg-indigo-100 text-indigo-500">
-                      <AcademicCapIcon className="h-5 w-5" />
-                    </div>
-                    <div className="ml-4 flex-1">
-                      <p className="text-sm font-medium text-gray-900">{item.subject}</p>
-                    </div>
-                    <div className="text-sm text-gray-500">
-                      {item.time}
-                    </div>
+        ) : (
+          <>
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center">
+                  <div className="p-3 rounded-full bg-blue-100 text-blue-500">
+                    <UserGroupIcon className="h-8 w-8" />
+                  </div>
+                  <div className="ml-4">
+                    <p className="text-sm text-gray-500 uppercase font-semibold">Total Students</p>
+                    <p className="text-2xl font-bold text-gray-800">{stats.totalStudents}</p>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-          
-          {/* Upcoming Events */}
-          <div className="bg-white rounded-lg shadow overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-800">Upcoming Events</h2>
-            </div>
-            <div className="divide-y divide-gray-200">
-              {stats.upcomingEvents.map(event => (
-                <div key={event.id} className="px-6 py-4">
-                  <div className="flex items-center">
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">{event.title}</p>
-                    </div>
-                    <div className="ml-auto">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                        {event.date}
-                      </span>
-                    </div>
+              </div>
+              
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center">
+                  <div className="p-3 rounded-full bg-green-100 text-green-500">
+                    <CalendarIcon className="h-8 w-8" />
+                  </div>
+                  <div className="ml-4">
+                    <p className="text-sm text-gray-500 uppercase font-semibold">Present Today</p>
+                    <p className="text-2xl font-bold text-gray-800">{stats.presentToday}</p>
                   </div>
                 </div>
-              ))}
-              {stats.upcomingEvents.length === 0 && (
-                <div className="px-6 py-4 text-center text-gray-500">
-                  No upcoming events
+              </div>
+              
+              <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex items-center">
+                  <div className="p-3 rounded-full bg-red-100 text-red-500">
+                    <ClipboardDocumentCheckIcon className="h-8 w-8" />
+                  </div>
+                  <div className="ml-4">
+                    <p className="text-sm text-gray-500 uppercase font-semibold">Absent Today</p>
+                    <p className="text-2xl font-bold text-gray-800">{stats.absentToday}</p>
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
-          </div>
-        </div>
+            
+            {/* My Classes */}
+            <div className="bg-white rounded-lg shadow mb-6">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-800">My Classes</h2>
+              </div>
+              
+              <div className="p-6">
+                {stats.classes.length === 0 ? (
+                  <p className="text-gray-500">No classes assigned to you yet.</p>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {stats.classes.map((classItem) => (
+                      <div key={classItem.id} className="border rounded-lg p-4">
+                        <h3 className="font-medium text-lg">{classItem.class_name} - {classItem.section_name}</h3>
+                        <p className="text-sm text-gray-500 mb-4">{classItem.student_count} Students</p>
+                        
+                        <div className="flex space-x-2">
+                          <Link 
+                            to={`/staff/attendance/${classItem.class_id}/${classItem.section_id}`}
+                            className="text-sm px-3 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200"
+                          >
+                            Attendance
+                          </Link>
+                          <Link 
+                            to={`/staff/students/class/${classItem.class_id}/${classItem.section_id}`}
+                            className="text-sm px-3 py-1 bg-green-100 text-green-700 rounded-md hover:bg-green-200"
+                          >
+                            Students
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {/* Recent Communications */}
+            <div className="bg-white rounded-lg shadow">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-800">Recent Communications</h2>
+              </div>
+              
+              <div className="divide-y divide-gray-200">
+                               {stats.recentCommunications.length === 0 ? (
+                  <p className="p-6 text-gray-500">No recent communications.</p>
+                ) : (
+                  stats.recentCommunications.map((comm) => (
+                    <div key={comm.id} className="px-6 py-4">
+                      <div className="flex items-start">
+                        <div className="flex-shrink-0">
+                          <ChatBubbleLeftRightIcon className="h-5 w-5 text-gray-400" />
+                        </div>
+                        <div className="ml-3 flex-1">
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm font-medium text-gray-900">
+                              {comm.student_name} ({comm.parent_relation}: {comm.parent_name})
+                            </p>
+                            <p className="text-sm text-gray-500">
+                              {new Date(comm.communication_date).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <p className="text-sm text-gray-500">{comm.subject}</p>
+                          <p className="mt-1 text-sm text-gray-900">
+                            {comm.message && comm.message.length > 100 
+                              ? `${comm.message.substring(0, 100)}...` 
+                              : comm.message}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+              
+              <div className="px-6 py-4 border-t border-gray-200">
+                <Link 
+                  to="/staff/communications"
+                  className="text-sm font-medium text-primary hover:text-primary-dark"
+                >
+                  View all communications
+                </Link>
+              </div>
+            </div>
+          </>
+        )}
       </PageContent>
     </div>
   );
 };
 
-export default Dashboard;
+export default TeacherDashboard;

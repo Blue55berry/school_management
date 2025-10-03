@@ -47,23 +47,22 @@ const StudentForm = () => {
     // Fetch available classes and sections
     const fetchClassesAndSections = async () => {
       try {
-        // In a real app, you'd fetch from the API
-        // Simulating API response for demo purposes
-        setClasses([
-          { id: 1, name: 'Class 1' },
-          { id: 2, name: 'Class 2' },
-          { id: 3, name: 'Class 3' },
-          { id: 4, name: 'Class 4' },
-          { id: 5, name: 'Class 5' },
+        const [classesRes, sectionsRes] = await Promise.all([
+          api.get('/classes'),
+          api.get('/classes/sections')
         ]);
-        
-        setSections([
-          { id: 1, name: 'A', class_id: 1 },
-          { id: 2, name: 'B', class_id: 1 },
-          { id: 3, name: 'A', class_id: 2 },
-          { id: 4, name: 'B', class_id: 2 },
-          { id: 5, name: 'A', class_id: 3 },
-        ]);
+
+        if (classesRes.data.success) {
+          setClasses(classesRes.data.data);
+        } else {
+          console.error('Failed to fetch classes');
+        }
+
+        if (sectionsRes.data.success) {
+          setSections(sectionsRes.data.data);
+        } else {
+          console.error('Failed to fetch sections');
+        }
       } catch (error) {
         console.error('Error fetching classes and sections:', error);
       }

@@ -1,14 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { PlusIcon, PencilIcon, TrashIcon, EyeIcon } from '@heroicons/react/24/outline';
-import api from '../../api';
-import Sidebar from '../Layout/Sidebar';
-import PageContent from '../Layout/PageContent';
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import {
+  PlusIcon,
+  PencilIcon,
+  TrashIcon,
+  EyeIcon,
+  CurrencyDollarIcon,
+} from "@heroicons/react/24/outline";
+import api from "../../api";
+import Sidebar from "../Layout/Sidebar";
+import PageContent from "../Layout/PageContent";
 
 const StudentList = () => {
   const [students, setStudents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     fetchStudents();
@@ -17,17 +23,17 @@ const StudentList = () => {
   const fetchStudents = async () => {
     try {
       setIsLoading(true);
-      const response = await api.get('/students');
+      const response = await api.get("/students");
       setStudents(response.data.data);
     } catch (error) {
-      console.error('Error fetching students:', error);
+      console.error("Error fetching students:", error);
     } finally {
       setIsLoading(false);
     }
   };
 
   const deleteStudent = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this student?')) {
+    if (!window.confirm("Are you sure you want to delete this student?")) {
       return;
     }
 
@@ -35,17 +41,22 @@ const StudentList = () => {
       await api.delete(`/students/${id}`);
       fetchStudents();
     } catch (error) {
-      console.error('Error deleting student:', error);
-      alert(error.response?.data?.message || 'Failed to delete student');
+      console.error("Error deleting student:", error);
+      alert(error.response?.data?.message || "Failed to delete student");
     }
   };
 
   // Filter students based on search term
-  const filteredStudents = students.filter(student => 
-    student.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    student.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (student.admission_no && student.admission_no.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (student.class_name && student.class_name.toLowerCase().includes(searchTerm.toLowerCase()))
+  const filteredStudents = students.filter(
+    (student) =>
+      student.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      student.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (student.admission_no &&
+        student.admission_no
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase())) ||
+      (student.class_name &&
+        student.class_name.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   if (isLoading) {
@@ -75,12 +86,21 @@ const StudentList = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <svg className="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+              <svg
+                className="h-5 w-5 text-gray-400"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                  clipRule="evenodd"
+                />
               </svg>
             </div>
           </div>
-          
           <Link
             to="/staff/students/add"
             className="bg-primary hover:bg-primary-dark text-white font-bold py-2 px-4 rounded flex items-center justify-center"
@@ -88,35 +108,56 @@ const StudentList = () => {
             <PlusIcon className="h-5 w-5 mr-2" />
             Add Student
           </Link>
+
         </div>
-        
+
         <div className="bg-white shadow rounded-lg overflow-hidden">
           {filteredStudents.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-gray-500 text-lg">
-                {searchTerm ? 'No students match your search.' : 'No students found. Add your first student!'}
+                {searchTerm
+                  ? "No students match your search."
+                  : "No students found. Add your first student!"}
               </p>
             </div>
           ) : (
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     ID/Name
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Class & Section
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Gender
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Contact
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Admission Date
                   </th>
-                  <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Actions
                   </th>
                 </tr>
@@ -128,10 +169,15 @@ const StudentList = () => {
                       <div className="flex items-center">
                         <div className="flex-shrink-0 h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
                           {student.photo_url ? (
-                            <img className="h-10 w-10 rounded-full" src={student.photo_url} alt={student.firstName} />
+                            <img
+                              className="h-10 w-10 rounded-full"
+                              src={student.photo_url}
+                              alt={student.firstName}
+                            />
                           ) : (
                             <span className="text-gray-500 font-medium">
-                              {student.firstName.charAt(0)}{student.lastName.charAt(0)}
+                              {student.firstName.charAt(0)}
+                              {student.lastName.charAt(0)}
                             </span>
                           )}
                         </div>
@@ -147,10 +193,10 @@ const StudentList = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
-                        {student.class_name || 'Not assigned'}
+                        {student.class_name || "Not assigned"}
                       </div>
                       <div className="text-sm text-gray-500">
-                        {student.section_name || 'N/A'}
+                        {student.section_name || "N/A"}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -160,14 +206,16 @@ const StudentList = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
-                        {student.phone_number || 'N/A'}
+                        {student.phone_number || "N/A"}
                       </div>
                       <div className="text-sm text-gray-500">
-                        {student.email || 'N/A'}
+                        {student.email || "N/A"}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {student.admission_date ? new Date(student.admission_date).toLocaleDateString() : 'N/A'}
+                      {student.admission_date
+                        ? new Date(student.admission_date).toLocaleDateString()
+                        : "N/A"}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <Link
@@ -175,6 +223,13 @@ const StudentList = () => {
                         className="text-blue-600 hover:text-blue-900 mr-4"
                       >
                         <EyeIcon className="h-5 w-5 inline" />
+                      </Link>
+                      <Link
+                        to={`/staff/student-fee/${student.id}`}
+                        className="text-yellow-600 hover:text-yellow-900 mr-4"
+                        title="Manage Fees"
+                      >
+                        <CurrencyDollarIcon className="h-5 w-5 inline" />
                       </Link>
                       <Link
                         to={`/staff/students/edit/${student.id}`}

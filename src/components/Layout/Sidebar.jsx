@@ -9,56 +9,55 @@ import {
   CalendarIcon,
   CurrencyDollarIcon,
   CogIcon,
-  ArrowLeftOnRectangleIcon
+  ArrowLeftOnRectangleIcon,
+  ChartBarIcon,
 } from '@heroicons/react/24/outline';
 
 const Sidebar = () => {
   const { user, logout } = useContext(AuthContext);
   const location = useLocation();
-  
+
   const isActive = (path) => {
     return location.pathname.startsWith(path) ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100';
   };
 
-  // Admin navigation items
-  const adminNav = [
-    { name: 'Dashboard', icon: HomeIcon, path: '/admin/dashboard' },
+  const baseNavItems = [
+    { name: 'Dashboard', icon: HomeIcon, path: user && user.role === 'admin' ? '/admin/dashboard' : '/staff/dashboard' },
     { name: 'User Management', icon: UserCircleIcon, path: '/admin/users' },
-    { name: 'Students', icon: UserGroupIcon, path: '/admin/students' },
-    { name: 'Classes', icon: DocumentTextIcon, path: '/admin/classes' },
-    { name: 'Reports', icon: DocumentTextIcon, path: '/admin/reports' },
+    { name: 'Staff Management', icon: UserGroupIcon, path: '/admin/staff' },
+    { name: 'Students', icon: UserGroupIcon, path: '/staff/students' },
+    { name: 'Attendance', icon: CalendarIcon, path: '/staff/attendance' },
+    { name: 'Fee Management', icon: CurrencyDollarIcon, path: '/staff/student-fee' },
+    { name: 'Fee Structure', icon: CurrencyDollarIcon, path: '/admin/fee-structure' },
+    { name: 'Fee Reports', icon: ChartBarIcon, path: '/admin/fee-reports' },
+    { name: 'Communications', icon: DocumentTextIcon, path: '/staff/communications' },
     { name: 'Settings', icon: CogIcon, path: '/admin/settings' },
   ];
 
-  // Staff navigation items
-  const staffNav = [
-    { name: 'Dashboard', icon: HomeIcon, path: '/staff/dashboard' },
-    { name: 'Students', icon: UserGroupIcon, path: '/staff/students' },
-    { name: 'Attendance', icon: CalendarIcon, path: '/staff/attendance' },
-    { name: 'Exams', icon: DocumentTextIcon, path: '/staff/exams' },
-    { name: 'Fee Details', icon: CurrencyDollarIcon, path: '/staff/fees' },
-  ];
-
-  const navItems = user.role === 'admin' ? adminNav : staffNav;
+  const navItems = user && user.role === 'staff'
+    ? baseNavItems.filter(item => item.name !== 'User Management' && item.name !== 'Staff Management' && item.name !== 'Fee Structure' && item.name !== 'Settings')
+    : baseNavItems;
 
   return (
     <div className="h-screen w-64 bg-white border-r border-gray-200 fixed left-0 top-0 overflow-y-auto">
       <div className="flex items-center justify-center h-16 border-b border-gray-200">
         <h1 className="text-xl font-bold text-primary">School Management</h1>
       </div>
-      
+
       <div className="p-4 border-b border-gray-200">
-        <div className="flex items-center">
-          <div className="flex-shrink-0 h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
-            <UserCircleIcon className="h-8 w-8 text-gray-500" />
-          </div>
-          <div className="ml-3">
-            <p className="text-sm font-medium text-gray-700">{user.fullName}</p>
-            <p className="text-xs font-medium text-gray-500 capitalize">{user.role}</p>
-          </div>
-        </div>
+        {user && (
+            <div className="flex items-center">
+                <div className="flex-shrink-0 h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
+                    <UserCircleIcon className="h-8 w-8 text-gray-500" />
+                </div>
+                <div className="ml-3">
+                    <p className="text-sm font-medium text-gray-700">{user.fullName}</p>
+                    <p className="text-xs font-medium text-gray-500 capitalize">{user.role}</p>
+                </div>
+            </div>
+        )}
       </div>
-      
+
       <nav className="mt-4">
         <div className="px-2 space-y-1">
           {navItems.map((item) => (
@@ -72,7 +71,7 @@ const Sidebar = () => {
             </Link>
           ))}
         </div>
-        
+
         <div className="px-2 mt-8">
           <button
             onClick={logout}
