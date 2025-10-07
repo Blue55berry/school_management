@@ -5,6 +5,9 @@ import {
   Routes,
   Route,
   Navigate,
+  useParams,
+  useLocation,
+  useNavigate
 } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -18,16 +21,47 @@ import Login from "./components/Auth/Login";
 import AdminDashboard from "./components/Admin/Dashboard";
 import UserManagement from "./components/Admin/UserManagement";
 import StaffManagement from "./components/Admin/StaffManagement";
+import AttendanceReport from "./components/Admin/AttendanceReport";
 
 // Staff Components
 import StaffDashboard from "./components/Staff/Dashboard";
 import StudentList from "./components/Staff/StudentList";
 import StudentForm from "./components/Staff/StudentForm";
+import StudentDetails from "./components/Staff/StudentDetails";
 import AttendanceManagement from "./components/Staff/AttendanceManagement";
+import CommunicationOverview from "./components/Staff/CommunicationOverview";
 import AttendanceSelector from "./components/Staff/AttendanceSelector";
 import ParentCommunication from "./components/Staff/ParentCommunication";
 import StudentFeeManagement from "./components/Staff/StudentFeeManagement";
 import FeeStructureManagement from "./components/Admin/FeeStructureManagement";
+
+// New Student Mark Management Components
+import MarksManagementPage from "./components/Staff/MarksManagementPage";
+import MarksDashboard from "./components/Staff/MarksDashboard";
+import StudentMarkManagement from "./components/Staff/StudentMarkManagement";
+import ExamResultsNotification from "./components/Staff/ExamResultsNotification";
+import MarksDetailViewer from "./components/Staff/MarksDetailViewer";
+
+// Wrapper for MarksDetailViewer
+const MarksDetailWrapper = () => {
+  const { examId } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const classId = queryParams.get('classId');
+  
+  const handleBack = () => {
+    navigate('/staff/marks');
+  };
+  
+  return (
+    <MarksDetailViewer 
+      examId={examId} 
+      classId={classId} 
+      onBack={handleBack} 
+    />
+  );
+};
 
 function App() {
   return (
@@ -38,6 +72,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           {/* Redirect from root to appropriate dashboard */}
           <Route path="/" element={<Navigate to="/login" replace />} />
+          
           {/* Admin routes */}
           <Route
             path="/admin/dashboard"
@@ -63,6 +98,23 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/admin/attendance-report"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AttendanceReport />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/fee-structure"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <FeeStructureManagement />
+              </ProtectedRoute>
+            }
+          />
+          
           {/* Staff routes */}
           <Route
             path="/staff/dashboard"
@@ -80,22 +132,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/admin/fee-structure"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <FeeStructureManagement />
-              </ProtectedRoute>
-            }
-          />
-          {/* <Route
-            path="/admin/fee-reports"
-            element={
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <FeeReports />
-              </ProtectedRoute>
-            }
-          /> */}
           <Route
             path="/staff/students"
             element={
@@ -121,9 +157,17 @@ function App() {
             }
           />
           <Route
-            path="/staff/attendance"
+            path="/staff/students/view/:id"
             element={
               <ProtectedRoute allowedRoles={["staff", "admin"]}>
+                <StudentDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/staff/attendance"
+            element={
+              <ProtectedRoute allowedRoles={["staff"]}>
                 <AttendanceSelector />
               </ProtectedRoute>
             }
@@ -131,8 +175,16 @@ function App() {
           <Route
             path="/staff/attendance/:classId/:sectionId"
             element={
-              <ProtectedRoute allowedRoles={["staff", "admin"]}>
+              <ProtectedRoute allowedRoles={["staff"]}>
                 <AttendanceManagement />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/staff/communications"
+            element={
+              <ProtectedRoute allowedRoles={["staff", "admin"]}>
+                <CommunicationOverview />
               </ProtectedRoute>
             }
           />
@@ -144,6 +196,49 @@ function App() {
               </ProtectedRoute>
             }
           />
+          
+          {/* New Student Marks Management Routes */}
+          <Route
+            path="/staff/marks"
+            element={
+              <ProtectedRoute allowedRoles={["staff", "admin"]}>
+                <MarksDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/staff/marks/manage"
+            element={
+              <ProtectedRoute allowedRoles={["staff", "admin"]}>
+                <MarksManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/staff/marks/upload"
+            element={
+              <ProtectedRoute allowedRoles={["staff", "admin"]}>
+                <StudentMarkManagement />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/staff/marks/notifications"
+            element={
+              <ProtectedRoute allowedRoles={["staff", "admin"]}>
+                <ExamResultsNotification />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/staff/marks/exam/:examId"
+            element={
+              <ProtectedRoute allowedRoles={["staff", "admin"]}>
+                <MarksDetailWrapper />
+              </ProtectedRoute>
+            }
+          />
+          
           {/* Fallback route */}
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>

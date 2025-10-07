@@ -1,0 +1,74 @@
+/* Mark Management Styles */
+.grade-a {
+  color: #28a745;
+}
+
+.grade-b {
+  color: #17a2b8;
+}
+
+.grade-c {
+  color: #ffc107;
+}
+
+.grade-d {
+  color: #fd7e14;
+}
+
+.grade-f {
+  color: #dc3545;
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  .marks-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .marks-table th, .marks-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+  }
+  
+  .marks-table th {
+    background-color: #f2f2f2;
+  }
+}
+
+/* PDF uploader styles */
+.pdf-preview {
+  width: 100%;
+  max-height: 300px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  overflow: auto;
+  margin-bottom: 1rem;
+}
+
+.extraction-log {
+  height: 150px;
+  overflow-y: auto;
+  background-color: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 0.5rem;
+  font-family: monospace;
+  font-size: 0.8rem;
+}
+
+.extraction-log .success {
+  color: #28a745;
+}
+
+.extraction-log .error {
+  color: #dc3545;
+}
+
+.extraction-log .info {
+  color: #17a2b8;
+}

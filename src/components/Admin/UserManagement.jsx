@@ -27,7 +27,7 @@ const UserManagement = () => {
   const fetchUsers = async () => {
     try {
       setIsLoading(true);
-      const response = await api.get('/users');
+      const response = await api.get('/users?role=admin');
       setUsers(response.data.data);
     } catch (error) {
       console.error('Error fetching users:', error);
@@ -51,7 +51,7 @@ const UserManagement = () => {
       fullName: '',
       email: '',
       phone: '',
-      role: 'staff'
+      role: 'admin' // Default to admin
     });
     setIsEditMode(false);
     setCurrentUserId(null);
@@ -137,7 +137,7 @@ const UserManagement = () => {
             className="bg-primary hover:bg-primary-dark text-white font-bold py-2 px-4 rounded flex items-center"
           >
             <PlusIcon className="h-5 w-5 mr-2" />
-            Add User
+            Add Admin
           </button>
         </div>
         
@@ -218,7 +218,7 @@ const UserManagement = () => {
               <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
                 <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                   <h3 className="text-lg leading-6 font-medium text-gray-900">
-                    {isEditMode ? 'Edit User' : 'Add New User'}
+                    {isEditMode ? 'Edit Admin' : 'Add New Admin'}
                   </h3>
                   
                   {error && (
@@ -296,22 +296,7 @@ const UserManagement = () => {
                         />
                       </div>
                       
-                      {!isEditMode && (
-                        <div>
-                          <label htmlFor="role" className="block text-sm font-medium text-gray-700">Role</label>
-                          <select
-                            name="role"
-                            id="role"
-                            required
-                            value={formData.role}
-                            onChange={handleInputChange}
-                            className="mt-1 focus:ring-primary focus:border-primary block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-                          >
-                            <option value="admin">Admin</option>
-                            <option value="staff">Staff</option>
-                          </select>
-                        </div>
-                      )}
+
                     </div>
                     
                     <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">

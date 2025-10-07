@@ -28,6 +28,8 @@ const StudentForm = () => {
     phone_number: '',
     email: '',
     admission_date: new Date().toISOString().split('T')[0],
+    admission_no: '',
+    register_number: '',
     current_class_id: '',
     current_section_id: '',
     parents: [
@@ -404,10 +406,34 @@ const StudentForm = () => {
                 </label>
                 <input
                   type="date"
-                  id="admission_date"
-                  name="admission_date"
+                  className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary focus:border-primary sm:text-sm"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="admission_no" className="block text-sm font-medium text-gray-700 mb-1">
+                  Admission Number *
+                </label>
+                <input
+                  type="text"
+                  id="admission_no"
+                  name="admission_no"
                   required
-                  value={formData.admission_date}
+                  value={formData.admission_no}
+                  onChange={handleInputChange}
+                  className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary focus:border-primary sm:text-sm"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="register_number" className="block text-sm font-medium text-gray-700 mb-1">
+                  Register Number
+                </label>
+                <input
+                  type="text"
+                  id="register_number"
+                  name="register_number"
+                  value={formData.register_number}
                   onChange={handleInputChange}
                   className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary focus:border-primary sm:text-sm"
                 />

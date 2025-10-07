@@ -190,6 +190,16 @@ const FeeStructureManagement = () => {
     alert("Fee type management would be implemented here.");
   };
 
+  const formatDueDay = (day) => {
+    if (day > 3 && day < 21) return `${day}th`; // Handles 11th, 12th, 13th
+    switch (day % 10) {
+      case 1: return `${day}st`;
+      case 2: return `${day}nd`;
+      case 3: return `${day}rd`;
+      default: return `${day}th`;
+    }
+  };
+
   return (
     <div className="flex">
       <Sidebar />
@@ -290,105 +300,104 @@ const FeeStructureManagement = () => {
                 </button>
               </div>
             ) : (
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Fee Type
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Amount
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Frequency
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Due Date
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {feeStructure.map((fee) => (
-                    <tr key={fee.id}>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">
-                          {fee.fee_type_name}
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          {fee.fee_type_description}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">
-                          ${parseFloat(fee.amount).toFixed(2)}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900 capitalize">
-                          {fee.frequency.replace("_", " ")}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">
-                          {fee.due_day === 1
-                            ? "1st"
-                            : fee.due_day === 2
-                            ? "2nd"
-                            : fee.due_day === 3
-                            ? "3rd"
-                            : `${fee.due_day}th`}{" "}
-                          day of
-                          {fee.frequency === "monthly"
-                            ? " each month"
-                            : fee.frequency === "quarterly"
-                            ? " each quarter"
-                            : fee.frequency === "half_yearly"
-                            ? " each half-year"
-                            : fee.frequency === "yearly"
-                            ? " the year"
-                            : fee.frequency === "one_time"
-                            ? ""
-                            : " the period"}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <button
-                          onClick={() => openEditModal(fee)}
-                          className="text-indigo-600 hover:text-indigo-900 mr-3"
-                          title="Edit Fee"
-                        >
-                          <PencilIcon className="h-5 w-5 inline" />
-                        </button>
-                        <button
-                          onClick={() => deleteFeeStructure(fee.id)}
-                          className="text-red-600 hover:text-red-900"
-                          title="Delete Fee"
-                        >
-                          <TrashIcon className="h-5 w-5 inline" />
-                        </button>
-                      </td>
+              <>
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Fee Type
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Amount
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Frequency
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Due Date
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Actions
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {feeStructure.map((fee) => (
+                      <tr key={fee.id}>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm font-medium text-gray-900">
+                            {fee.fee_type_name}
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            {fee.fee_type_description}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm font-medium text-gray-900">
+                            ${parseFloat(fee.amount).toFixed(2)}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm text-gray-900 capitalize">
+                            {fee.frequency.replace("_", " ")}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm text-gray-900">
+                            {formatDueDay(fee.due_day)}{" "}
+                            day of
+                            {fee.frequency === "monthly"
+                              ? " each month"
+                              : fee.frequency === "quarterly"
+                              ? " each quarter"
+                              : fee.frequency === "half_yearly"
+                              ? " each half-year"
+                              : fee.frequency === "yearly"
+                              ? " the year"
+                              : fee.frequency === "one_time"
+                              ? "" // No 'day of' for one-time fees
+                              : " the period"}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <button
+                            onClick={() => openEditModal(fee)}
+                            className="text-indigo-600 hover:text-indigo-900 mr-3"
+                            title="Edit Fee"
+                          >
+                            <PencilIcon className="h-5 w-5 inline" />
+                          </button>
+                          <button
+                            onClick={() => deleteFeeStructure(fee.id)}
+                            className="text-red-600 hover:text-red-900"
+                            title="Delete Fee"
+                          >
+                            <TrashIcon className="h-5 w-5 inline" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="bg-gray-50 px-6 py-4 flex justify-end items-center">
+                  <p className="text-lg font-semibold text-gray-800">Total Annual Fee: ${feeStructure.reduce((sum, fee) => sum + parseFloat(fee.amount), 0).toFixed(2)}</p>
+                </div>
+              </>
             )}
           </div>
         )}

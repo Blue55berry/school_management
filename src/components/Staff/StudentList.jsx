@@ -55,6 +55,10 @@ const StudentList = () => {
         student.admission_no
           .toLowerCase()
           .includes(searchTerm.toLowerCase())) ||
+      (student.register_number &&
+        student.register_number
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase())) ||
       (student.class_name &&
         student.class_name.toLowerCase().includes(searchTerm.toLowerCase()))
   );
@@ -134,6 +138,12 @@ const StudentList = () => {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
+                    Register Number
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                  >
                     Class & Section
                   </th>
                   <th
@@ -193,6 +203,11 @@ const StudentList = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
+                        {student.register_number || "Not assigned"}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-900">
                         {student.class_name || "Not assigned"}
                       </div>
                       <div className="text-sm text-gray-500">
@@ -219,8 +234,9 @@ const StudentList = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <Link
-                        to={`/staff/students/${student.id}`}
+                        to={`/staff/students/view/${student.id}`}
                         className="text-blue-600 hover:text-blue-900 mr-4"
+                        title="View Details"
                       >
                         <EyeIcon className="h-5 w-5 inline" />
                       </Link>

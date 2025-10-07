@@ -30,13 +30,14 @@ const Sidebar = () => {
     { name: 'Fee Management', icon: CurrencyDollarIcon, path: '/staff/student-fee' },
     { name: 'Fee Structure', icon: CurrencyDollarIcon, path: '/admin/fee-structure' },
     { name: 'Fee Reports', icon: ChartBarIcon, path: '/admin/fee-reports' },
+    { name: 'Attendance Report', icon: CalendarIcon, path: '/admin/attendance-report' },
     { name: 'Communications', icon: DocumentTextIcon, path: '/staff/communications' },
     { name: 'Settings', icon: CogIcon, path: '/admin/settings' },
   ];
 
   const navItems = user && user.role === 'staff'
-    ? baseNavItems.filter(item => item.name !== 'User Management' && item.name !== 'Staff Management' && item.name !== 'Fee Structure' && item.name !== 'Settings')
-    : baseNavItems;
+    ? baseNavItems.filter(item => item.name !== 'User Management' && item.name !== 'Staff Management' && item.name !== 'Fee Structure' && item.name !== 'Settings' && item.name !== 'Fee Reports')
+    : baseNavItems.filter(item => item.name !== 'Attendance' && item.name !== 'Students' && item.name !== 'Fee Management' && item.name !== 'Communications');
 
   return (
     <div className="h-screen w-64 bg-white border-r border-gray-200 fixed left-0 top-0 overflow-y-auto">

@@ -18,6 +18,7 @@ const StudentFeeManagement = () => {
   const [feeData, setFeeData] = useState(null);
   const [academicYears, setAcademicYears] = useState([]);
   const [selectedYear, setSelectedYear] = useState('');
+  const [allFeeTypes, setAllFeeTypes] = useState([]); // New state for all fee types
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentData, setPaymentData] = useState({
     feeTypeId: '',
@@ -32,6 +33,7 @@ const StudentFeeManagement = () => {
 
   useEffect(() => {
     fetchAcademicYears();
+    fetchAllFeeTypes(); // Fetch all fee types
   }, []);
 
   useEffect(() => {
@@ -39,6 +41,16 @@ const StudentFeeManagement = () => {
       fetchStudentFeeDetails();
     }
   }, [studentId, selectedYear]);
+
+  const fetchAllFeeTypes = async () => {
+    try {
+      const res = await api.get('/fee-types');
+      setAllFeeTypes(res.data.data);
+    } catch (error) {
+      console.error('Error fetching all fee types:', error);
+      setError('Failed to load all fee types');
+    }
+  };
 
   const fetchAcademicYears = async () => {
     try {
@@ -264,52 +276,40 @@ const StudentFeeManagement = () => {
       return 'zero';
     }
     
-    const convertLessThanThousand = (num) => {
+    const convertLessThanOneThousand = (num) => {
       if (num === 0) return '';
-      
-      let result = '';
-      
-      if (num < 10) {
-        result = ones[num];
-      } else if (num < 20) {
-        result = teens[num - 10];
-      } else if (num < 100) {
-        result = tens[Math.floor(num / 10)];
-        if (num % 10 !== 0) {
-          result += '-' + ones[num % 10];
-        }
-      } else {
-        // Continue from where we left off - this is part of the helper function in StudentFeeManagement.jsx
-        result = ones[Math.floor(num / 100)] + ' hundred';
-        if (num % 100 !== 0) {
-          result += ' and ' + convertLessThanThousand(num % 100);
-        }
+      if (num < 10) return ones[num];
+      if (num < 20) return teens[num - 10];
+      if (num < 100) {
+        let result = tens[Math.floor(num / 10)];
+        if (num % 10 !== 0) result += ' ' + ones[num % 10];
+        return result;
       }
-      
+      let result = ones[Math.floor(num / 100)] + ' hundred';
+      if (num % 100 !== 0) result += ' ' + convertLessThanOneThousand(num % 100);
       return result;
     };
-    
-    let result = '';
-    
-    if (dollars >= 1000000) {
-      result = convertLessThanThousand(Math.floor(dollars / 1000000)) + ' million';
-      if (dollars % 1000000 !== 0) {
-        result += ' ' + convertLessThanThousand(dollars % 1000000);
-      }
-    } else if (dollars >= 1000) {
-      result = convertLessThanThousand(Math.floor(dollars / 1000)) + ' thousand';
-      if (dollars % 1000 !== 0) {
-        result += ' ' + convertLessThanThousand(dollars % 1000);
-      }
-    } else {
-      result = convertLessThanThousand(dollars);
+
+    let words = '';
+
+    if (dollars === 0) {
+      words = 'zero';
+    } else if (dollars < 1000) {
+      words = convertLessThanOneThousand(dollars);
+    } else if (dollars < 1000000) {
+      words = convertLessThanOneThousand(Math.floor(dollars / 1000)) + ' thousand';
+      if (dollars % 1000 !== 0) words += ' ' + convertLessThanOneThousand(dollars % 1000);
+    } else if (dollars < 1000000000) {
+      words = convertLessThanOneThousand(Math.floor(dollars / 1000000)) + ' million';
+      if (dollars % 1000000 !== 0) words += ' ' + convertLessThanOneThousand(dollars % 1000000);
     }
-    
+
     if (cents > 0) {
-      result += ' and ' + cents + '/100';
+      if (dollars > 0) words += ' and ';
+      words += cents + '/100';
     }
-    
-    return result;
+
+    return words.trim();
   };
 
   return (
@@ -459,6 +459,17 @@ const StudentFeeManagement = () => {
                           </tr>
                         ))}
                       </tbody>
+                      <tfoot>
+                        <tr className="bg-gray-100 font-semibold">
+                          <td className="px-6 py-3 text-left text-xs text-gray-700 uppercase tracking-wider" colSpan="1">Total</td>
+                          <td className="px-6 py-3 text-left text-xs text-gray-700 uppercase tracking-wider">${feeData.feeSummary.reduce((sum, fee) => sum + parseFloat(fee.amount), 0).toFixed(2)}</td>
+                          <td className="px-6 py-3 text-left text-xs text-gray-700 uppercase tracking-wider">${feeData.feeSummary.reduce((sum, fee) => sum + fee.discountAmount, 0).toFixed(2)}</td>
+                          <td className="px-6 py-3 text-left text-xs text-gray-700 uppercase tracking-wider">${feeData.feeSummary.reduce((sum, fee) => sum + fee.netAmount, 0).toFixed(2)}</td>
+                          <td className="px-6 py-3 text-left text-xs text-green-700 uppercase tracking-wider">${feeData.feeSummary.reduce((sum, fee) => sum + fee.paid, 0).toFixed(2)}</td>
+                          <td className="px-6 py-3 text-left text-xs text-red-700 uppercase tracking-wider">${feeData.feeSummary.reduce((sum, fee) => sum + fee.balance, 0).toFixed(2)}</td>
+                          <td className="px-6 py-3 text-left text-xs text-gray-700 uppercase tracking-wider"></td>
+                        </tr>
+                      </tfoot>
                     </table>
                   </div>
                 ) : (
@@ -578,9 +589,9 @@ const StudentFeeManagement = () => {
                           className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
                         >
                           <option value="">Select Fee Type</option>
-                          {feeData?.feeStructure.map(fee => (
-                            <option key={fee.id} value={fee.fee_type_id}>
-                              {fee.fee_type_name}
+                          {allFeeTypes.map(type => (
+                            <option key={type.id} value={type.id}>
+                              {type.name}
                             </option>
                           ))}
                         </select>
