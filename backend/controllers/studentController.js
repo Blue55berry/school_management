@@ -81,7 +81,7 @@ exports.createStudent = async (req, res) => {
   const {
     firstName, lastName, dob, gender, blood_group, address, city, state,
     postal_code, country, phone_number, email, admission_date,
-    current_class_id, current_section_id, parents
+    current_class_id, current_section_id, parents, admission_no, register_number
   } = req.body;
 
   try {
@@ -90,24 +90,15 @@ exports.createStudent = async (req, res) => {
     try {
       await connection.beginTransaction();
       
-      // Generate admission number
-      const [lastAdmission] = await connection.query(
-        'SELECT MAX(CAST(SUBSTRING(admission_no, 5) AS UNSIGNED)) as last_num FROM students WHERE admission_no LIKE ?',
-        [`ADM-${new Date().getFullYear()}%`]
-      );
-      
-      const nextNum = (lastAdmission[0].last_num || 0) + 1;
-      const admission_no = `ADM-${new Date().getFullYear()}${nextNum.toString().padStart(3, '0')}`;
-      
       // Insert student record
       const [student] = await connection.query(`
         INSERT INTO students 
-        (admission_no, firstName, lastName, dob, gender, blood_group, address, city, state, 
+        (admission_no, register_number, firstName, lastName, dob, gender, blood_group, address, city, state, 
         postal_code, country, phone_number, email, admission_date, 
         current_class_id, current_section_id) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `, [
-        admission_no, firstName, lastName, dob, gender, blood_group, address, city, state,
+        admission_no, register_number, firstName, lastName, dob, gender, blood_group, address, city, state,
         postal_code, country || 'India', phone_number, email, admission_date,
         current_class_id, current_section_id
       ]);
@@ -175,7 +166,7 @@ exports.updateStudent = async (req, res) => {
   const {
     firstName, lastName, dob, gender, blood_group, address, city, state,
     postal_code, country, phone_number, email,
-    current_class_id, current_section_id, parents
+    current_class_id, current_section_id, parents, register_number
   } = req.body;
 
   try {
@@ -203,12 +194,12 @@ exports.updateStudent = async (req, res) => {
         SET firstName = ?, lastName = ?, dob = ?, gender = ?, blood_group = ?,
             address = ?, city = ?, state = ?, postal_code = ?, 
             country = ?, phone_number = ?, email = ?,
-            current_class_id = ?, current_section_id = ?
+            current_class_id = ?, current_section_id = ?, register_number = ?
         WHERE id = ?
       `, [
         firstName, lastName, dob, gender, blood_group, address, city, state,
         postal_code, country, phone_number, email,
-        current_class_id, current_section_id, req.params.id
+        current_class_id, current_section_id, register_number, req.params.id
       ]);
       
       // Update parent records
@@ -288,6 +279,39 @@ exports.deleteStudent = async (req, res) => {
     });
   } catch (error) {
     console.error('Delete student error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error'
+    });
+  }
+};
+
+// @desc    Get students by class and section
+// @route   GET /api/students/class/:classId/section/:sectionId
+// @access  Private (Teacher/Admin)
+exports.getStudentsByClassAndSection = async (req, res) => {
+  const { classId, sectionId } = req.params;
+
+  try {
+    const [students] = await pool.query(
+      `SELECT 
+        s.id, s.admission_no, s.firstName, s.lastName, s.gender,
+        c.name as class_name, sec.name as section_name
+       FROM students s
+       LEFT JOIN classes c ON s.current_class_id = c.id
+       LEFT JOIN sections sec ON s.current_section_id = sec.id
+       WHERE s.current_class_id = ? AND s.current_section_id = ? AND s.status = 'active'
+       ORDER BY s.firstName, s.lastName`,
+      [classId, sectionId]
+    );
+
+    res.status(200).json({
+      success: true,
+      count: students.length,
+      data: students
+    });
+  } catch (error) {
+    console.error('Get students by class and section error:', error);
     res.status(500).json({
       success: false,
       message: 'Server error'

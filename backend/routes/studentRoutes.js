@@ -1,10 +1,11 @@
 const express = require('express');
 const {
-  getStudents,
+  getStudents, 
   getStudent,
   createStudent,
   updateStudent,
-  deleteStudent
+  deleteStudent,
+  getStudentsByClassAndSection // Import new function
 } = require('../controllers/studentController');
 const { protect } = require('../middleware/auth');
 
@@ -22,5 +23,7 @@ router
   .get(getStudent)
   .put(updateStudent)
   .delete(deleteStudent);
+
+router.get('/class/:classId/section/:sectionId', getStudentsByClassAndSection);
 
 module.exports = router;

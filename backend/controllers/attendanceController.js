@@ -182,7 +182,7 @@ exports.markBulkAttendance = async (req, res) => {
       connection.release();
     }
   } catch (error) {
-    console.error('Bulk attendance error:', error);
+    console.error('Bulk attendance error:', error.message);
     res.status(500).json({
       success: false,
       message: 'Server error'
@@ -304,6 +304,56 @@ exports.getAttendanceSummary = async (req, res) => {
     });
   } catch (error) {
     console.error('Attendance summary error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error'
+    });
+  }
+};
+
+exports.getAttendanceSummaryByMonth = async (req, res) => {
+  const { month, year, classId, sectionId } = req.query;
+
+  try {
+    let query = `
+      SELECT 
+        c.name as class_name,
+        s.name as section_name,
+        COUNT(DISTINCT st.id) as total_students,
+        SUM(CASE WHEN a.status = 'present' THEN 1 ELSE 0 END) as present_days,
+        SUM(CASE WHEN a.status = 'absent' THEN 1 ELSE 0 END) as absent_days,
+        SUM(CASE WHEN a.status = 'late' THEN 1 ELSE 0 END) as late_days,
+        SUM(CASE WHEN a.status = 'half_day' THEN 1 ELSE 0 END) as half_days,
+        SUM(CASE WHEN a.status = 'excused' THEN 1 ELSE 0 END) as excused_days
+      FROM students st
+      LEFT JOIN attendance a ON st.id = a.student_id AND MONTH(a.date) = ? AND YEAR(a.date) = ?
+      JOIN classes c ON st.current_class_id = c.id
+      JOIN sections s ON st.current_section_id = s.id
+      WHERE st.status = 'active'
+    `;
+
+    const queryParams = [month, year];
+
+    if (classId) {
+      query += ' AND st.current_class_id = ?';
+      queryParams.push(classId);
+    }
+
+    if (sectionId) {
+      query += ' AND st.current_section_id = ?';
+      queryParams.push(sectionId);
+    }
+
+    query += ' GROUP BY c.name, s.name ORDER BY c.name, s.name';
+
+    const [summary] = await pool.query(query, queryParams);
+
+    res.status(200).json({
+      success: true,
+      data: summary
+    });
+  } catch (error) {
+    console.error('Attendance summary by month error:', error);
     res.status(500).json({
       success: false,
       message: 'Server error'

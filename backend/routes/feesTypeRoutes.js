@@ -5,7 +5,7 @@ const {
   createFeeType,
   updateFeeType,
   deleteFeeType
-} = require('../controllers/feeTypeController');
+} = require('../controllers/feesTypeController');
 const { protect, authorize } = require('../middleware/auth');
 
 const router = express.Router();

@@ -5,7 +5,7 @@ const {
   recordPayment,
   deletePayment,
   getPaymentReceipt
-} = require('../controllers/feePaymentController');
+} = require('../controllers/feesPaymentController');
 const { protect, authorize } = require('../middleware/auth');
 
 const router = express.Router();

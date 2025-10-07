@@ -1,3 +1,4 @@
+console.log('Executing new server.js file');
 const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
@@ -13,15 +14,42 @@ const app = express();
 // Body parser
 app.use(express.json());
 
-// Additional routes for enhanced features
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Import route files
 const attendanceRoutes = require("./routes/attendanceRoutes");
 const communicationRoutes = require("./routes/communicationRoutes");
 const teacherClassesRoutes = require("./routes/teacherClassesRoutes");
+const feePaymentRoutes = require("./routes/feePaymentRoutes");
+const feesStructureRoutes = require("./routes/feesStructureRoutes");
+const feesTypeRoutes = require("./routes/feesTypeRoutes");
+const feesDiscountRoutes = require("./routes/feesDiscountRoutes");
+const examRoutes = require("./routes/exam.routes");
+const smsRoutes = require("./routes/sms.routes");
+const authRoutes = require("./routes/authRoutes");
+const studentRoutes = require("./routes/studentRoutes");
+const userRoutes = require("./routes/userRoutes");
+const classRoutes = require("./routes/classRoutes");
+const marksRoutes = require("./routes/marksRoutes");
 
-// Mount additional routes
+
+// Mount routes
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/communications", communicationRoutes);
 app.use("/api/teacher-classes", teacherClassesRoutes);
+app.use("/api/fee-payments", feePaymentRoutes);
+app.use("/api/fee-structures", feesStructureRoutes);
+app.use("/api/fee-types", feesTypeRoutes);
+app.use("/api/fee-discounts", feesDiscountRoutes);
+app.use("/api/exams", examRoutes);
+app.use("/api/sms", smsRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/students", studentRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/classes", classRoutes);
+app.use("/api/marks", marksRoutes);
 
 // Enable CORS
 app.use(
@@ -49,18 +77,6 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 if (!fs.existsSync("./uploads")) {
   fs.mkdirSync("./uploads");
 }
-
-// Import route files
-const authRoutes = require("./routes/authRoutes");
-const studentRoutes = require("./routes/studentRoutes");
-const userRoutes = require("./routes/userRoutes");
-const classRoutes = require("./routes/classRoutes");
-
-// Mount routes
-app.use("/api/auth", authRoutes);
-app.use("/api/students", studentRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/classes", classRoutes);
 
 // Error handling middleware
 app.use((req, res, next) => {

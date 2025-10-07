@@ -4,7 +4,7 @@ const {
   getFeeStructureByClass,
   createFeeStructure,
   deleteFeeStructure
-} = require('../controllers/feeStructureController');
+} = require('../controllers/feesStructureController');
 const { protect, authorize } = require('../middleware/auth');
 
 const router = express.Router();
